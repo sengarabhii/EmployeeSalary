@@ -3,23 +3,114 @@
 <head>
     <title>Promote Employee</title>
     <style>
-        body{
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
             background: linear-gradient(to right, #74ebd5, #acb6e5);    
-        }   
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        form {
+            background-color: white;
+            padding: 30px 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 5px;
+            font-weight: bold;
+        }
+
+        input[type="number"],
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        input[type="submit"] {
+            margin-top: 20px;
+            width: 100%;
+            padding: 12px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #2980b9;
+        }
+
+        a {
+            margin-top: 20px;
+            display: inline-block;
+            color: #3498db;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+        .alert {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            width: 300px;
+            text-align: center;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
     </style>
 </head>
 
 <body>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
     <h1>Promote Employee</h1>
     <form method="POST">
         <label>Enter Employee Code:</label>
-        <input type="number" name="ecode" required><br>
+        <input type="number" name="ecode" required>
+
         <label>Salary Increment:</label>
-        <input type="number" name="salary_increment" required><br>
+        <input type="number" name="salary_increment" required>
+
         <label>New Designation:</label>
-        <input type="text" name="new_designation" required><br>
+        <input type="text" name="new_designation" required>
+
         <input type="submit" value="Promote Employee">
     </form>
-    <a href="/home">Back to Home</a>
+    <a href="/home">← Back to Home</a>
 </body>
 </html>

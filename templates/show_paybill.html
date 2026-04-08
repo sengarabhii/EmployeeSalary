@@ -3,6 +3,109 @@
 <head>
     <title>Paybill</title>
     <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #74ebd5, #acb6e5);    
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            flex-direction: column;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 90%;
+            max-width: 1200px;
+            margin: 20px 0;
+            border-collapse: collapse;
+            background-color: white;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            color: #3498db;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Paybill</h1>
+
+    <table>
+        <tr>
+            <th>Year</th>
+            <th>Month</th>
+            <th>Employee Code</th>
+            <th>Days Worked</th>
+            <th>DA</th>
+            <th>HRA</th>
+            <th>Other Allowance</th>
+            <th>Deductions</th>
+            <th>Income Tax</th>
+            <th>Gross Salary</th>
+            <th>Net Salary</th>
+        </tr>
+        {% for row in paybill %}
+        <tr>
+            <td>{{ row[0] }}</td>
+            <td>{{ row[1] }}</td>
+            <td>{{ row[2] }}</td>
+            <td>{{ row[3] }}</td>
+            <td>{{ row[4] }}</td>
+            <td>{{ row[6] }}</td>
+            <td>{{ row[8] }}</td>
+            <td>{{ row[14] }}</td>
+            <td>{{ row[10] }}</td>
+            <td>{{ row[9] }}</td>
+            <td>{{ row[16] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <a href="/home">← Back to Home</a>
+
+</body>
+</html>
+
+<!-- <!DOCTYPE html>
+<html>
+<head>
+    <title>Paybill</title>
+    <style>
         body{
             background: linear-gradient(to right, #74ebd5, #acb6e5);    
         }   
@@ -42,4 +145,4 @@
     </table>
     <a href="/home">Back to Home</a>
 </body>
-</html>
+</html> -->

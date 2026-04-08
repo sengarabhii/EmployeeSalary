@@ -146,7 +146,15 @@
 </head>
 <body>
     <h1>Payroll Management System</h1>
-
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
     <ul>
         <li><a href="/add">Add Employee</a></li>
         <li><a href="/display_employees">Display Employees</a></li>
@@ -172,7 +180,7 @@
     </div>
 
     <footer>
-        &copy; 2024 Payroll Management System. All Rights Reserved.
+        &copy; 2025 Payroll Management System. All Rights Reserved.
     </footer>
 </body>
 </html>

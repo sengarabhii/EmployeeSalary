@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!-- <!DOCTYPE html>
 <html>
 <head>
     <title>Search Employee</title>
@@ -54,5 +54,138 @@
     {% endif %}
     
     <a href="/home">Back to Home</a>
+</body>
+</html> -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Search Employee</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #74ebd5, #acb6e5);    
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        h1, h2 {
+            color: #333;
+        }
+
+        form {
+            background-color: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        label, select, input {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            padding: 8px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        input[type="submit"] {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #2980b9;
+        }
+
+        table {
+            width: 90%;
+            border-collapse: collapse;
+            background-color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+
+        a {
+            margin-top: 20px;
+            text-decoration: none;
+            color: #3498db;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+    </style>
+</head>
+<body>
+    <h1>Search Employee</h1>
+    <form method="POST">
+        <label>Search By:</label>
+        <select name="search_type" required>
+            <option value="ecode">Employee Code</option>
+            <option value="ename">Employee Name</option>
+        </select>
+
+        <label>Search Value:</label>
+        <input type="text" name="search_value" required>
+
+        <input type="submit" value="Search">
+    </form>
+    
+    {% if result %}
+    <h2>Search Results</h2>
+    <table>
+        <tr>
+            <th>ECODE</th>
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Designation</th>
+            <th>Pay Level</th>
+            <th>Gender</th>
+            <th>Date of Birth</th>
+            <th>Date of Joining</th>
+            <th>Mobile No.</th>
+            <th>Salary</th>
+        </tr>
+        {% for emp in result %}
+        <tr>
+            <td>{{ emp[0] }}</td>
+            <td>{{ emp[1] }}</td>
+            <td>{{ emp[2] }}</td>
+            <td>{{ emp[3] }}</td>
+            <td>{{ emp[4] }}</td>
+            <td>{{ emp[5] }}</td>
+            <td>{{ emp[6] }}</td>
+            <td>{{ emp[7] }}</td>
+            <td>{{ emp[8] }}</td>
+            <td>{{ emp[12] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+    
+    <a href="/home">← Back to Home</a>
 </body>
 </html>

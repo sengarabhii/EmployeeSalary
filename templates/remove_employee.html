@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!-- <!DOCTYPE html>
 <html>
 <head>
     <title>Remove Employee</title>
@@ -25,6 +25,101 @@
     <h1>Remove Employee</h1>
     <form method="POST">
         <label>Enter Employee Code:</label>
+        <input type="number" name="ecode" required>
+        <input type="submit" value="Remove Employee">
+    </form>
+    <a href="/home">Back to Home</a>
+</body>
+</html> -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Remove Employee</title>
+    <style>
+        body {
+            background: linear-gradient(to right, #74ebd5, #acb6e5);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 50px;
+        }
+        h1 {
+            color: #2d3436;
+            margin-bottom: 20px;
+        }
+        form {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            width: 300px;
+            text-align: center;
+        }
+        label, input[type="number"], input[type="submit"] {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            font-size: 16px;
+        }
+        input[type="number"] {
+            padding: 8px;
+            border: 1px solid #b2bec3;
+            border-radius: 5px;
+        }
+        input[type="submit"] {
+            background-color: #0984e3;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+        input[type="submit"]:hover {
+            background-color: #74b9ff;
+        }
+        a {
+            margin-top: 20px;
+            text-decoration: none;
+            color: #2d3436;
+            font-weight: bold;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .alert {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            width: 300px;
+            text-align: center;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <h1>Remove Employee</h1>
+    <form method="POST">
+        <label for="ecode">Enter Employee Code:</label>
         <input type="number" name="ecode" required>
         <input type="submit" value="Remove Employee">
     </form>

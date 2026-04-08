@@ -1,14 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | Payroll Management System</title>
+    <title>Login</title>
     <style>
-        /* Body and Layout */
         body {
-            font-family: 'Poppins', sans-serif;
-            background: linear-gradient(135deg, #3498db, #8e44ad);
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -16,118 +14,136 @@
             margin: 0;
         }
 
-        /* Main Login Box */
-        .login-container {
+        .form-container {
             background: white;
-            padding: 40px;
+            padding: 2rem 3rem;
             border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            width: 400px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
             text-align: center;
-            animation: slideUp 1s ease-out;
         }
 
-        /* Title */
         h2 {
-            font-size: 2.5em;
-            color: #34495e;
-            margin-bottom: 20px;
-            font-weight: 600;
-            text-transform: uppercase;
+            color: #333;
+            margin-bottom: 1.5rem;
         }
 
-        /* Input Fields */
+        .input-group {
+            position: relative;
+            width: 100%;
+        }
+
         input[type="text"],
-        input[type="password"] {
-            width: 100%;
-            padding: 15px;
+        input[type="password"],
+        input[type="text"].visible-password {
+            width: 90%;
+            padding: 10px 40px 10px 10px;
             margin: 10px 0 20px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            font-size: 1.1em;
-            transition: border-color 0.3s;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
         }
 
-        input[type="text"]:focus,
-        input[type="password"]:focus {
-            border-color: #3498db;
-            outline: none;
-        }
-
-        /* Login Button */
-        #log {
-            background-color: #3498db;
-            color: white;
-            text-decoration:none;
-            padding: 15px 20px;
-            font-size: 1.1em;
-            border: none;
-            border-radius: 8px;
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
             cursor: pointer;
-            width: 100%;
-            transition: background-color 0.3s, transform 0.3s;
+            color: #888;
         }
 
-        .login-btn:hover {
-            background-color: #2980b9;
-            transform: scale(1.05);
+        button {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
         }
 
-        /* Register Link */
-        .register-link {
-            display: block;
+        button:hover {
+            background: #5a67d8;
+        }
+
+        .form-footer {
             margin-top: 15px;
-            font-size: 1em;
-            color: #3498db;
+        }
+
+        .form-footer a {
+            color: #667eea;
             text-decoration: none;
         }
 
-        .register-link:hover {
+        .form-footer a:hover {
             text-decoration: underline;
         }
-
-        /* Animation for the login box */
-        @keyframes slideUp {
-            from {
-                transform: translateY(20px);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
+        .alert {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            width: 300px;
+            text-align: center;
         }
-
-        /* Mobile responsiveness */
-        @media (max-width: 600px) {
-            .login-container {
-                width: 90%;
-                padding: 20px;
-            }
-
-            h2 {
-                font-size: 2em;
-            }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .alert-danger {
+            text-align: center;
+            background-color: #f8d7da;
+            color: #721c24;
         }
     </style>
 </head>
+
 <body>
 
-    <div class="login-container">
+    <div class="form-container">
         <h2>Login</h2>
 
-        <form action="/login" method="POST">
+        <!-- {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div style="color: {% if category == 'danger' %}red{% else %}green{% endif %};">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %} -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+        <form method="POST">
             <input type="text" name="username" placeholder="Username" required>
-            <input type="password" name="password" placeholder="Password" required>
-            <a href="/home" id="log">
-
-                Login
-                
-            </a>
+            <div class="input-group">
+                <input type="password" id="password" name="password" placeholder="Password" required>
+                <span class="toggle-password" onclick="togglePassword()">👁️</span>
+            </div>
+            <button type="submit">Login</button>
         </form>
-
-        <a href="/register" class="register-link">Don't have an account? Register here</a>
+        <div class="form-footer">
+            <p>Don't have an account? <a href="{{ url_for('register') }}">Register</a></p>
+        </div>
     </div>
 
+
+    <script>
+        function togglePassword() {
+            const passwordField = document.getElementById("password");
+            const type = passwordField.getAttribute("type") === "password" ? "text" : "password";
+            passwordField.setAttribute("type", type);
+        }
+    </script>
 </body>
+
 </html>

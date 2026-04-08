@@ -1,217 +1,227 @@
-from flask import Flask, request, render_template,redirect,flash,url_for
+from flask import Flask, request, render_template, redirect, flash, url_for, session, g
 import mysql.connector as c
+from werkzeug.security import generate_password_hash, check_password_hash
+from functools import wraps
+import os
+import secrets
 
 app = Flask(__name__)
-app.secret_key = '12221'
+app.secret_key = secrets.token_hex(16)
 
+# ================= DATABASE CONNECTION =================
+def get_db():
+    if 'db' not in g:
+        g.db = c.connect(
+            host="localhost",
+            user="root",
+            passwd="Sengar@123",   # move to env variable later
+            database="payroll"
+        )
+        g.cursor = g.db.cursor()
+    return g.db, g.cursor
 
-con=c.connect(host="localhost",user="root",passwd="Sengar@123",database="payroll")
+@app.teardown_appcontext
+def close_db(error):
+    db = g.pop('db', None)
+    if db:
+        db.close()
 
-# Create cursor
-cursor = con.cursor()
+# ================= LOGIN REQUIRED DECORATOR =================
+def login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'user' not in session:
+            flash("Please login first", "danger")
+            return redirect(url_for('login'))
+        return f(*args, **kwargs)
+    return decorated_function
 
-@app.route('/')
+# ================= LOGIN =================
+@app.route('/', methods=['GET', 'POST'])
 def login():
+    db, cursor = get_db()
+
+    if request.method == 'POST':
+        username = request.form['username']
+        password_input = request.form['password']
+
+        cursor.execute("SELECT * FROM users WHERE username=%s", (username,))
+        user = cursor.fetchone()
+
+        if user and check_password_hash(user[2], password_input):
+            session['user'] = username
+            flash("Login successful!", "success")
+            return redirect(url_for('home'))
+        else:
+            flash("Invalid username or password", "danger")
+
     return render_template('login.html')
-@app.route('/register')
+
+# ================= REGISTER =================
+@app.route('/register', methods=['GET', 'POST'])
 def register():
+    db, cursor = get_db()
+
+    if request.method == 'POST':
+        username = request.form['username']
+        email = request.form['email']
+        password = request.form['password']
+        confirm_password = request.form['confirm_password']
+
+        if password != confirm_password:
+            flash("Passwords do not match", "danger")
+            return redirect(url_for('register'))
+
+        cursor.execute(
+            "SELECT * FROM users WHERE username=%s OR email=%s",
+            (username, email)
+        )
+        if cursor.fetchone():
+            flash("Username or email already exists", "danger")
+            return redirect(url_for('register'))
+
+        hashed_password = generate_password_hash(password)
+
+        cursor.execute(
+            "INSERT INTO users (username,email,password) VALUES (%s,%s,%s)",
+            (username, email, hashed_password)
+        )
+        db.commit()
+
+        flash("Registration successful! Please login.", "success")
+        return redirect(url_for('login'))
+
     return render_template('registration.html')
 
+# ================= LOGOUT =================
+@app.route('/logout')
+def logout():
+    session.clear()
+    flash("Logged out successfully", "success")
+    return redirect(url_for('login'))
+
+# ================= HOME =================
 @app.route('/home')
+@login_required
 def home():
     return render_template('home.html')
 
+# ================= ADD EMPLOYEE =================
 @app.route('/add', methods=['GET', 'POST'])
+@login_required
 def add():
+    db, cursor = get_db()
+
     if request.method == 'POST':
-        ecode = request.form['ecode']
-        fname = request.form['fname']
-        lname = request.form['lname']
-        designation = request.form['designation']
-        gender = request.form['gender']
-        dob = request.form['dob']
-        doj = request.form['doj']
-        mobile = request.form['mobile']
-        pan = request.form['pan']
-        bank_account = request.form['bank_account']
-        ifsc = request.form['ifsc']
-        pay_level = request.form['pay_level']
-        basic_salary = request.form['basic_salary']
-        transport_allowance = request.form['transport_allowance']
-        hra = request.form['hra']
-        nps = request.form['nps']
+        data = (
+            request.form['ecode'],
+            request.form['fname'],
+            request.form['lname'],
+            request.form['designation'],
+            request.form['pay_level'],
+            request.form['gender'],
+            request.form['dob'],
+            request.form['doj'],
+            request.form['mobile'],
+            request.form['pan'],
+            request.form['bank_account'],
+            request.form['ifsc'],
+            request.form['basic_salary'],
+            request.form['transport_allowance'],
+            request.form['hra'],
+            request.form['nps']
+        )
 
-        # Insert data into MySQL table
-        query="insert into EMP values({},'{}','{}','{}',{},'{}','{}','{}','{}','{}','{}','{}',{},{},'{}','{}')".format(ecode,fname,lname,designation,pay_level,gender,dob,doj,mobile,pan,bank_account,ifsc,basic_salary,transport_allowance,hra,nps)
-        cursor.execute(query)
-        con.commit()
+        cursor.execute("""
+            INSERT INTO EMP VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+        """, data)
 
-        return 'Data submitted successfully!'
+        db.commit()
+        flash("Employee added successfully!", "success")
+        return redirect(url_for('home'))
+
     return render_template('index.html')
 
-
+# ================= DISPLAY EMPLOYEES =================
 @app.route('/display_employees')
+@login_required
 def display_employees():
+    db, cursor = get_db()
     cursor.execute("SELECT * FROM EMP")
     employees = cursor.fetchall()
     return render_template('display_employees.html', employees=employees)
 
+# ================= REMOVE EMPLOYEE =================
 @app.route('/remove_employee', methods=['GET', 'POST'])
+@login_required
 def remove_employee():
+    db, cursor = get_db()
+
     if request.method == 'POST':
         ecode = request.form['ecode']
-        query="select * from EMP where ECODE={}".format(ecode)
-        cursor.execute(query)
-        emp = cursor.fetchone()
-        if emp:
-            query = "DELETE FROM EMP WHERE ECODE={}".format(ecode)
-            cursor.execute(query)
-            con.commit()
-            flash(f"Employee with ECODE {ecode} removed successfully!", "success")
+
+        cursor.execute("SELECT * FROM EMP WHERE ECODE=%s", (ecode,))
+        if cursor.fetchone():
+            cursor.execute("DELETE FROM EMP WHERE ECODE=%s", (ecode,))
+            db.commit()
+            flash("Employee removed successfully!", "success")
         else:
-            flash("Employee not found!", "danger")
-        return redirect(url_for('remove_employee'))
-        
+            flash("Employee not found", "danger")
+
     return render_template('remove_employee.html')
 
-
+# ================= PROMOTE EMPLOYEE =================
 @app.route('/promote_employee', methods=['GET', 'POST'])
+@login_required
 def promote_employee():
+    db, cursor = get_db()
+
     if request.method == 'POST':
         ecode = request.form['ecode']
         salary_increment = int(request.form['salary_increment'])
         new_designation = request.form['new_designation']
-        
-        query = f"SELECT * FROM EMP WHERE ECODE={ecode}"
-        cursor.execute(query)
+
+        cursor.execute("SELECT BASIC FROM EMP WHERE ECODE=%s", (ecode,))
         emp = cursor.fetchone()
+
         if emp:
-            new_salary = emp[12] + salary_increment
-            query = f"UPDATE EMP SET BASIC={new_salary}, DESIG='{new_designation}' WHERE ECODE={ecode}"
-            cursor.execute(query)
-            con.commit()
-            flash(f"Employee {ecode} promoted with new salary {new_salary} and designation {new_designation}!", "success")
+            new_salary = emp[0] + salary_increment
+            cursor.execute(
+                "UPDATE EMP SET BASIC=%s, DESIG=%s WHERE ECODE=%s",
+                (new_salary, new_designation, ecode)
+            )
+            db.commit()
+            flash("Employee promoted successfully!", "success")
         else:
-            flash("Employee not found!", "danger")
-        return redirect(url_for('promote_employee'))
+            flash("Employee not found", "danger")
+
     return render_template('promote_employee.html')
 
+# ================= SEARCH EMPLOYEE =================
 @app.route('/search_employee', methods=['GET', 'POST'])
+@login_required
 def search_employee():
+    db, cursor = get_db()
     result = None
+
     if request.method == 'POST':
         search_type = request.form['search_type']
         search_value = request.form['search_value']
-        
-        if search_type == 'ecode':
-            query = f"SELECT * FROM EMP WHERE ECODE={search_value}"
-        elif search_type == 'ename':
-            query = f"SELECT * FROM EMP WHERE FNAME LIKE '%{search_value}%'"
+
+        if search_type == "ecode":
+            cursor.execute("SELECT * FROM EMP WHERE ECODE=%s", (search_value,))
+        elif search_type == "ename":
+            cursor.execute("SELECT * FROM EMP WHERE FNAME LIKE %s", ('%' + search_value + '%',))
         else:
-            flash("Invalid search type selected!", "danger")
+            flash("Invalid search type", "danger")
             return redirect(url_for('search_employee'))
-        
-        cursor.execute(query)
+
         result = cursor.fetchall()
         if not result:
-            flash("No employee found matching the criteria!", "warning")
-    
+            flash("No employee found", "warning")
+
     return render_template('search_employee.html', result=result)
 
-
-
-@app.route('/set_da_hra', methods=['GET', 'POST'])
-def set_da_hra():
-    if request.method == 'POST':
-        da = request.form['da']
-        hra = request.form['hra']
-        
-        # Insert DA and HRA rates into the SETTER table
-        query = f"INSERT INTO SETTER VALUES ({da}, {hra})"
-        cursor.execute(query)
-        con.commit()
-        return "DA and HRA rates updated successfully!"
-    return render_template('set_da_hra.html')
-
-
-@app.route('/current_da_hra')
-def current_da_hra():
-    # Fetch the latest DA and HRA rates
-    query = "SELECT * FROM SETTER"
-    cursor.execute(query)
-    rates = cursor.fetchall()
-    if rates:
-        da, hra = rates[-1][0], rates[-1][1]  # Latest values
-    else:
-        da, hra = "Not Set", "Not Set"
-    return render_template('current_da_hra.html', da=da, hra=hra)
-
-
-def get_current_da_hra():
-    # Fetch the latest DA and HRA rates
-    query = "SELECT * FROM SETTER"
-    cursor.execute(query)
-    rates = cursor.fetchall()
-    if rates:
-        da, hra = rates[-1][0], rates[-1][1]  # Latest values
-        return da,hra
-    else:
-        da, hra = "0", "0"
-    return render_template('current_da_hra.html')
-
-@app.route('/salary_entry', methods=['GET', 'POST'])
-def salary_entry():
-    if request.method == 'POST':
-        year = request.form['year']
-        month = request.form['month']
-        ecode = request.form['ecode']
-        days_worked = int(request.form['days_worked'])
-        other_allowance = int(request.form['other_allowance'])
-        deductions = int(request.form['deductions'])
-        income_tax = int(request.form['income_tax'])
-        lfee=int(request.form['lfee'])
-        
-        # Fetch employee details
-        query = f"SELECT * FROM EMP WHERE ECODE={ecode}"
-        cursor.execute(query)
-        emp = cursor.fetchone()
-        
-        if not emp:
-            flash("Employee not found!", "danger")
-            return redirect(url_for('salary_entry'))
-
-        basic_salary = emp[12]
-        da_percent,hra_percent = get_current_da_hra()
-        da = basic_salary * da_percent/ 100
-        data = emp[13] * da_percent/100
-        hra = basic_salary * hra_percent / 100
-        nps_m= (basic_salary + da)*10/100
-        gross_salary  = basic_salary + da + data + hra + nps_m + other_allowance
-        nps_o=nps_m
-        gpf=basic_salary*6/100
-
-        total_deductions = deductions + income_tax + nps_m + nps_o + gpf + lfee
-        net_salary = gross_salary - total_deductions
-
-        # Insert salary details into PAY table
-        query2="insert into PAY values({},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{})".format(year,month,ecode,days_worked,da,data,hra,nps_m,other_allowance,gross_salary,income_tax,nps_o,gpf,lfee,deductions,total_deductions,net_salary)
-        # query = f"""
-        # INSERT INTO PAY (YEAR, MONTH, ECODE, NODAYS, DA, HRA, OTHER_ALLOWANCE, DEDUCTIONS, INCOME_TAX, GROSS, NET_SALARY)
-        # VALUES ({year}, {month}, {ecode}, {days_worked}, {da}, {hra}, {other_allowance}, {deductions}, {income_tax}, {gross_salary}, {net_salary})
-        # """
-        cursor.execute(query2)
-        con.commit()
-        flash("Salary entry successfully saved!", "success")
-        return redirect(url_for('show_paybill'))
-
-    return render_template('salary_entry.html')
-
-@app.route('/show_paybill')
-def show_paybill():
-    query = "SELECT * FROM PAY"
-    cursor.execute(query)
-    paybill = cursor.fetchall()
-    return render_template('show_paybill.html', paybill=paybill)
-
+# ================= RUN =================
 if __name__ == '__main__':
     app.run(debug=True)
